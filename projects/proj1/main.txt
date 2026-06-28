@@ -1,2 +1,7 @@
-print("this is funny")
+print("THIS IS FUNNY")
 print('arg')
+print('ook')
+print("eee")
+print("test")
+print("more lines")
+print("e")

@@ -1,3 +1,6 @@
-from os import listdir
+thing = []
+print("erfoe")
+for line in thing:
+    print(line)
 
-print(listdir("projects"))
+print("oiehfoi")
