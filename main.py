@@ -43,28 +43,37 @@ def write_code(existing_lines = []):
     while True:
         current_line = input(f"{line_num:2>} | ")
 
-        if current_line == "~save":
+        if current_line == "~/save":
             break
-        elif current_line == "~run":
+        elif current_line == "~/run":
             run_code(line_list)
             reprint(line_list)
-        elif current_line == "~edit":
+        elif current_line == "~/edit":
             line_list = edit_line(line_list)
-        elif current_line == "~reprint":
+        elif current_line == "~/reprint":
             print()
             reprint(line_list)
-        elif current_line == "~help":
-            print("~save\n" \
-                  "\tClose file and save changes\n" \
-                  "~run\n" \
-                  "\tRun code as is\n" \
-                  "~edit\n" \
-                  "\tChange as single line of code\n" \
-                  "~reprint\n" \
-                  "\tRedisplay all lines of code")
+        elif current_line == "~/insert":
+            line_list = insert_line(line_list)
+            print()
+            reprint(line_list)
+        elif current_line == "~/sdelete":
+            line_list = delete_line_single(line_list)
+            print()
+            reprint(line_list)
+        elif current_line == "~/mdelete":
+            line_list = delete_line_multi(line_list)
+            print()
+            reprint(line_list)
+        elif current_line == "~/help":
+            with open("command_docs.txt", "r") as file:
+                for line in [x[:-1] for x in file.readlines()]: print(line)
+            input("PRESS ENTER TO CONTINUE ")
+            print()
+            reprint(line_list)
         else:
             line_list.append(current_line)
-            line_num += 1
+        line_num = len(line_list) + 1
 
     return line_list
 
@@ -72,10 +81,14 @@ def write_code(existing_lines = []):
 def edit_line(line_list):
     while True:
         try:
-            edit_number = int(input("X | Enter line # to edit: "))
+            edit_number = input("X | Enter line # to edit: ")
+            if edit_number == "QUIT":
+                return line_list
+            edit_number = int(edit_number)
             if edit_number > len(line_list) or edit_number < 0:
                 print("! | Line number out of range.")
                 continue
+            
         except ValueError:
             print("! | Invalid input.")
             continue
@@ -93,12 +106,93 @@ def reprint(line_list):
     return None
 
 
+def insert_line(line_list):
+    while True:
+        try:
+            insert_index = input("X | Enter line # to insert after: ")
+            if insert_index == "QUIT":
+                return line_list
+            insert_index = int(insert_index)
+            if insert_index not in range(1, len(line_list) + 1):
+                print("! | Line number out of range.")
+                continue
+
+            insert_amount = input("X | Enter number of lines to insert: ")
+            if insert_amount == "QUIT":
+                return line_list
+            insert_amount = int(insert_amount)
+            if insert_amount <= 0:
+                print("! | Invalid insert amount.")
+                continue
+            if insert_amount > 16:
+                print("! | Insert amount too high.")
+                continue
+        except ValueError:
+            print("! | Invalid input.")
+            continue
+        else: break
+
+    for _ in range(insert_amount):
+        line_list.insert(insert_index, "")
+    
+    return line_list
+
+
+def delete_line_single(line_list):
+    while True:
+        try:
+            delete_line = input("X | Enter line number to remove: ")
+            if delete_line == "QUIT":
+                return line_list
+            
+            delete_line = int(delete_line)
+            if delete_line not in range(1, len(line_list) + 1):
+                print("! | Line index out of range.")
+                continue
+        except ValueError:
+            print("! | Invalid input.")
+            continue
+        else: break
+    
+    line_list.remove(line_list[delete_line - 1])
+    return line_list
+
+
+def delete_line_multi(line_list):
+    while True:
+        try:
+            delete_start = input("X | Enter start of deletion section: ")
+            if delete_start == "QUIT":
+                return line_list
+
+            delete_start = int(delete_start)
+            if delete_start not in range(1, len(line_list) + 1):
+                print("! | Start index out of range.")
+                continue
+            delete_end = input("X | Enter end of the deletion section: ")
+            if delete_end == "QUIT":
+                return line_list
+
+            delete_end = int(delete_end)
+            if delete_end not in range(1, len(line_list) + 1):
+                print("! | End index out of range.")
+                continue
+        except ValueError:
+            print("! | Invalid input.")
+            continue
+        else: break
+
+    line_list = line_list[:delete_start - 1] + line_list[delete_end:]
+
+    return line_list
+
+
 def save_code(lines, project_name, file_name):
     lines = [x + "\n" for x in lines]
 
     with open(f"projects/{project_name}/{file_name}", "w") as file:
         file.writelines(lines)
-    
+
 
 def open_file(project):
     file_list = listdir(f"projects/{project}")
@@ -142,9 +236,11 @@ def main():
     cw_file = open_file(cw_project)
 
 
-    line_list= write_code(load_code(cw_project, cw_file))
+    line_list = write_code(load_code(cw_project, cw_file))
 
-    save_code(line_list, cw_project, cw_file)
+    for i in line_list:
+        print(i)
+    #save_code(line_list, cw_project, cw_file)
 
 
 if __name__ == "__main__":

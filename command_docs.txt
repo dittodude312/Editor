@@ -1,0 +1,16 @@
+~/save
+    Close file and save changes
+~/run
+    Run code as is
+~/edit
+    Change a single line of code
+~/insert
+    Insert a given number of white space
+~/sdelete
+    Remove a single line of code
+~/mdelete
+    Remove a section of code
+~/reprint
+    Redisplay all lines of code in one block
+~/help
+    Display help on code commands

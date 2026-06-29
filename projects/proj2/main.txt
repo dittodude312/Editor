@@ -1,1 +1,5 @@
 print("again")
+number = int(input("Enter number: "))
+for i in range(number):
+	print(f"the number is {i}")
+
